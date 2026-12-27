@@ -1,0 +1,49 @@
+{
+  "name": "flashtok",
+  "version": "0.1.1",
+  "private": true,
+  "description": "把学习文档变成可上下刷的主动回忆卡：AI 出卡、FSRS 排期、本地优先。",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build && node scripts/build-sw.mjs",
+    "preview": "python3 -m http.server 4180 --bind 127.0.0.1 --directory out",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "android:sync": "npm run build && npx cap sync android",
+    "android:apk": "npm run android:sync && node scripts/build-android.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.3",
+    "@noble/hashes": "^2.5.1",
+    "dexie": "^4.4.7",
+    "dexie-react-hooks": "^4.4.0",
+    "mdast-util-to-string": "^4.0.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
+    "rehype-sanitize": "^6.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "ts-fsrs": "^6.0.1",
+    "unified": "^11.0.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "fake-indexeddb": "^6.2.9",
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#FFC24B</color>
+    <color name="colorPrimaryDark">#080B11</color>
+    <color name="colorAccent">#63E2C0</color>
+    <color name="flashtokBackground">#080B11</color>
+</resources>
