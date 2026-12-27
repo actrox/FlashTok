@@ -1,5 +1,7 @@
 # FlashTok
 
+[在线使用](https://actrox.github.io/FlashTok/) · [下载 Android APK](https://github.com/actrox/FlashTok/releases/latest) · [设计与开发说明](./FlashTok-开发文档.md)
+
 > 把你写的、导入的学习文档变成可以上下刷的主动回忆卡。AI 出卡、FSRS 排期，资料与进度都留在本机。  
 > 纯静态 Web / PWA，无账号、无服务器、无遥测。
 
@@ -239,3 +241,4 @@ flashtok/
 
 - [FlashTok 开发文档](./FlashTok-开发文档.md)
 - [CodeTok 开发文档](../CodeTok-开发文档.md)
+
