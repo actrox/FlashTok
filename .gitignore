@@ -34,3 +34,5 @@ android/.kotlin/
 keystore.properties
 local.properties
 *.tsbuildinfo
+
+/public/pdf.worker.min.mjs

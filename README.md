@@ -2,6 +2,16 @@
 
 [在线使用](https://actrox.github.io/FlashTok/) · [下载 Android APK](https://github.com/actrox/FlashTok/releases/latest) · [设计与开发说明](./FlashTok-开发文档.md)
 
+## 0.2.0 更新
+
+可在设备上按页提取文字 PDF（最大 32 MB、400 页、提取后 2 MB）。扫描件请先做 OCR。超过 20 块可确认后连续处理，逐块保存，上限 2000 块。长任务需保持页面打开。AI 出题会向用户选定的服务商发送选中内容。
+
+[下载 FlashTok-0.2.0.apk](https://github.com/actrox/FlashTok/releases/download/v0.2.0/FlashTok-0.2.0.apk) · [历史版本](https://github.com/actrox/FlashTok/releases)
+
+本次 APK 使用上一版的原生容器、当前网页构建产物和原发布证书。安装前可在 Release 核对 SHA-256。仓库不包含签名材料。自行构建时可用环境变量 `TOK_SIGNING_PROPERTIES` 指向源码目录之外的签名配置，密钥库路径相对于配置文件。
+
+
+
 > 把你写的、导入的学习文档变成可以上下刷的主动回忆卡。AI 出卡、FSRS 排期，资料与进度都留在本机。  
 > 纯静态 Web / PWA，无账号、无服务器、无遥测。
 
@@ -72,12 +82,12 @@ NEXT_PUBLIC_BASE_PATH=/flashtok npm run build
 
 ## Android APK
 
-- 安装包：[FlashTok-0.1.1.apk](../FlashTok-0.1.1.apk)
-- 包名：`com.flashtok.app`，版本 0.1.1（versionCode 2；可用同一密钥覆盖安装 0.1.0）
+- 安装包：[FlashTok-0.2.0.apk](https://github.com/actrox/FlashTok/releases/download/v0.2.0/FlashTok-0.2.0.apk)
+- 包名：`com.flashtok.app`，版本 0.2.0（versionCode 3；可用同一密钥覆盖安装 0.1.0）
 - 最低系统：Android 8.0（API 26），需要系统 Android WebView
 - 权限：仅网络访问
 - 签名：keystore 别名 `liar`，APK Signature Scheme v2；签名证书与 GitTok 1.3.0 相同（SHA-256 `BD:D1:4D:60:FB:5B:6C:E6:20:FC:F1:0C:9C:09:BE:2D:FF:E6:2E:4F:97:CA:39:41:33:1B:0A:47:75:34:A2:1E`）。包名不同，所以可与 GitTok 并存；后续更新需要继续使用同一把密钥。
-- 大小：约 2.1 MB；SHA-256：`4c4c8b2bfee65d7a5647ed802f3ff01ec735125dc6825cca658a5cbbefc445ee`
+- SHA-256：`061c83dd1ee2ace8aca39601929089be4b51abfc1321ee7a0d434451c865d4ee`
 - 原生适配：硬件返回键（先关最上层弹层 / 返回学习页，再退出）、AI Key 的 Android Keystore 加密、导出备份走系统分享面板、导入备份走系统文件选择器、深色状态栏与启动页。
 - 为支持本地 HTTP 模型（例如局域网 Ollama），APK 允许 cleartext / mixed content；使用 HTTP 供应商时资料与 Key 在传输中不加密，公网服务建议使用 HTTPS。
 
@@ -134,7 +144,7 @@ npm run android:apk    # 构建 release APK
 - 引用核验使用 `mdast-util-to-string` 做纯文本提取，不用正则剥离 Markdown；因此模型可以去掉 `**`、列表标记等，但不能改写原文。
 - 题目去重使用 `SHA-256(normalize(question))`（空白压缩、英文大小写统一），批内 + 全库比对；已存在卡片、被拒卡片都会记录。
 - 解析 / 校验失败最多自动修正一次；仍失败的块标为失败，不阻塞其他块。被拒卡片按「题型不符 / 格式错误 / 引用对不上 / 重复」汇总。
-- 每块最多 8 张（自动模式按 `clamp(round(textChars / 350), 2, 6)`），单次最多 20 个块；请求超时 90 秒，支持 AbortController 取消。
+- 每块最多 8 张（自动模式按 `clamp(round(textChars / 350), 2, 6)`），默认 20 块内，确认后最多 2000 块；请求超时 90 秒，支持 AbortController 取消。
 - 每次生成都写入 `generations` 记录（模型、供应商 host、块数、入库数、失败块、拒绝原因、token 用量），在「统计 → 生成记录」可查。
 
 ### 3. 学习与 FSRS
@@ -227,14 +237,13 @@ flashtok/
 ## 范围与已知限制
 
 - 本实现完成了开发文档的 **MVP（P0–P2）** 以及 PWA / 备份 / E2E 等收尾；以下文档中标为 M1 或可选项的内容**未实现**：
-  - PDF 文本导入（`pdfjs-dist`、扫描件检测）；
   - 导出 Anki / TSV；
   - 账号、云同步、公共卡组市场、排行榜或分享链接。
 - 出题语言固定中文（专有名词保留英文）；模型是否稳定返回合法 JSON 取决于供应商，必要时可关闭 JSON 模式后重试。
-- 单次最多 20 块；更长的文档请分批生成。生成前 UI 会显示块数、预计调用次数和“内容将发送给哪个供应商”。
+- 超过 20 块可确认后连续生成。生成前 UI 会显示块数、预计调用次数和“内容将发送给哪个供应商”。
 - 失效卡片不会自动删除；它们默认不入队，可在资料页或卡库中查看、删除后重新生成。
 - 网页端即使采用加密存储，也无法抵御同源 XSS 读取运行中的 Key；请只在可信环境使用，公共设备用完点“清除 Key”。APK 使用 Android Keystore 保护持久化密钥。
-- PWA 离线依赖 service worker 预缓存；首次打开需要网络。离线时无法调用 AI 或导入 PDF（若未来实现）。
+- PWA 离线依赖 service worker 预缓存；首次打开需要网络。离线时无法调用 AI 。
 - 浏览器清理站点数据会丢失本地库；请使用导出备份。APK 中导出的备份通过系统分享面板保存，系统返回键的弹层关闭逻辑依赖 Capacitor `@capacitor/app`。
 
 ## 相关文档

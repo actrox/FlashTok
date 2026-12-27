@@ -189,11 +189,13 @@ export function GenerateSheet({
     0,
   );
   const tooMany = effectiveSelected.length > 20;
+  const [longRun, setLongRun] = useState(false);
   const canStart =
     phase === "plan" &&
     configReady &&
     effectiveSelected.length > 0 &&
-    !tooMany &&
+    effectiveSelected.length <= 2000 &&
+    (!tooMany || longRun) &&
     !cancelling;
 
   const setStates = (next: Record<string, ChunkState>) => {
@@ -428,6 +430,9 @@ export function GenerateSheet({
 
   const startGeneration = async () => {
     if (!canStart) return;
+    if (tooMany && !window.confirm("将依次发送 " + effectiveSelected.length + " 块到 " +
+      baseUrlHost(settings.baseUrl) + "。请保持页面开启，中断后可跳过已有卡片的块。继续吗？")) return;
+    setLongRun(false);
     const items = effectiveSelected;
     const record: GenerationRecord = {
       id: makeId("generation"),
@@ -640,7 +645,10 @@ export function GenerateSheet({
         {tooMany && (
           <div className="inline-warning" role="status">
             <AlertIcon size={15} />
-            单次最多处理 20 个块，请取消勾选多余块。
+            <label>
+              <input type="checkbox" checked={longRun} onChange={e => setLongRun(e.target.checked)} />
+              同意连续处理全部 {effectiveSelected.length} 块（最多 2000 块，逐块保存，可能产生较多费用）
+            </label>
             <button type="button" className="text-btn" onClick={selectFirst20}>
               只选前 20 块
             </button>

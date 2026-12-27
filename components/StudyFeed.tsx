@@ -328,7 +328,7 @@ export function StudyFeed({
               <SparklesIcon size={17} /> 导入示例卡组
             </button>
             <button type="button" className="btn btn-ghost" onClick={onGoSources}>
-              <BookIcon size={17} /> 去资料页导入 Markdown
+              <BookIcon size={17} /> 去资料页导入 PDF / 文本
             </button>
           </div>
         </div>

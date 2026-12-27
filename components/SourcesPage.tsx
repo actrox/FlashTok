@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from "react";
+import { extractPdf } from "@/lib/pdf";
 import { createSource } from "@/lib/db-actions";
 import { isQueueActive } from "@/lib/learning/queue";
 import { extractOutline } from "@/lib/markdown";
@@ -99,16 +100,17 @@ export function SourcesPage({
     const failures: string[] = [];
     for (const file of files) {
       const lower = file.name.toLowerCase();
-      if (!lower.endsWith(".md") && !lower.endsWith(".txt")) {
-        failures.push(`《${file.name}》不是 .md / .txt`);
+      const pdf = lower.endsWith(".pdf");
+      if (!pdf && !lower.endsWith(".md") && !lower.endsWith(".txt")) {
+        failures.push(`《${file.name}》不是 .md / .txt / .pdf`);
         continue;
       }
-      if (file.size > MAX_IMPORT_BYTES) {
-        failures.push(`《${file.name}》超过 2 MB`);
+      if (file.size > (pdf ? 32 * 1024 * 1024 : MAX_IMPORT_BYTES)) {
+        failures.push(`《${file.name}》超过 ${pdf ? 32 : 2} MB`);
         continue;
       }
       try {
-        const text = await file.text();
+        const text = pdf ? await extractPdf(file) : await file.text();
         if (!text.trim()) {
           failures.push(`《${file.name}》是空文件`);
           continue;
@@ -175,7 +177,7 @@ export function SourcesPage({
       <input
         ref={inputRef}
         type="file"
-        accept=".md,.txt,text/markdown,text/plain"
+        accept=".md,.txt,.pdf,application/pdf,text/markdown,text/plain"
         multiple
         hidden
         data-testid="source-import-input"
@@ -194,7 +196,7 @@ export function SourcesPage({
                 onClick={() => inputRef.current?.click()}
                 disabled={importing}
               >
-                <UploadIcon size={16} /> 导入 Markdown
+                <UploadIcon size={16} /> 导入 PDF / 文本
               </button>
               <button type="button" className="btn btn-primary btn-small" onClick={onCreateSource}>
                 <PlusIcon size={16} /> 新建文档
@@ -210,7 +212,7 @@ export function SourcesPage({
             </div>
             <h2>还没有资料</h2>
             <p>
-              新建一篇 Markdown 文档开始写，或者把已有的 .md / .txt 拖进来。资料只保存在这台设备上。
+              新建一篇 Markdown 文档开始写，或者把已有的 .md / .txt / .pdf 拖进来。PDF 只提取文字并跳过无文字页，扫描件请先做 OCR。
             </p>
             <div className="empty-actions">
               <button type="button" className="btn btn-primary" onClick={onCreateSource}>
@@ -222,7 +224,7 @@ export function SourcesPage({
                 onClick={() => inputRef.current?.click()}
                 disabled={importing}
               >
-                <UploadIcon size={17} /> 导入 Markdown
+                <UploadIcon size={17} /> 导入 PDF / 文本
               </button>
               <button type="button" className="btn btn-ghost" onClick={onImportSeed}>
                 <SparklesIcon size={17} /> 导入示例卡组
@@ -309,7 +311,7 @@ export function SourcesPage({
               })}
             </div>
             <p className="list-hint">
-              <UploadIcon size={14} /> 也可以把 .md / .txt 文件直接拖进这个页面导入。
+              <UploadIcon size={14} /> 也可以把 .md / .txt / .pdf 文件直接拖进这个页面导入。
             </p>
           </>
         )}
@@ -348,8 +350,8 @@ export function SourcesPage({
         <div className="drop-overlay" aria-hidden="true">
           <div>
             <UploadIcon size={34} />
-            <strong>松开鼠标导入 .md / .txt</strong>
-            <span>单文件不超过 2 MB，UTF-8 文本</span>
+            <strong>松开鼠标导入 .md / .txt / .pdf</strong>
+            <span>UTF-8 文本 ≤ 2 MB · PDF ≤ 32 MB（最多 400 页）</span>
           </div>
         </div>
       )}
