@@ -1,5 +1,6 @@
 "use client";
 
+import { ModelTools } from "@/lib/tokai/ModelTools";
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Capacitor } from "@capacitor/core";
 import { db } from "@/lib/db";
@@ -275,12 +276,13 @@ export function SettingsPage({
                 key={preset.id}
                 type="button"
                 className="choice-chip"
-                onClick={() =>
+                onClick={() => {
+                  if(settings.baseUrl!==preset.baseUrl)onApiKeyChange("");
                   onSettingsChange({
                     provider: preset.provider,
                     baseUrl: preset.baseUrl,
                     model: preset.model,
-                  })
+                  });}
                 }
               >
                 {preset.label}
@@ -296,7 +298,7 @@ export function SettingsPage({
                 aria-label="Base URL"
                 placeholder="https://api.openai.com/v1"
                 value={settings.baseUrl}
-                onChange={(event) => onSettingsChange({ baseUrl: event.target.value })}
+                onChange={(event) => {onApiKeyChange("");onSettingsChange({ baseUrl: event.target.value })}}
               />
             </label>
             <label className="field field-stack">
@@ -311,6 +313,7 @@ export function SettingsPage({
             </label>
           </div>
 
+          <ModelTools key={settings.baseUrl} base={settings.baseUrl} token={apiKey} choose={model=>onSettingsChange({model})}/>
           <label className="field field-stack">
             <span>API Key（可选，本地 Ollama 通常不需要）</span>
             <div className="key-input">

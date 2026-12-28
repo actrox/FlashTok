@@ -1,5 +1,6 @@
 "use client";
 
+import {Progress} from "@/lib/tokai/ModelTools";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/db";
@@ -736,6 +737,7 @@ export function GenerateSheet({
           </strong>
           <span>{phase === "running" ? "逐块顺序请求，成功一块就立即入库" : "已成功入库的卡片不会因后续失败丢失"}</span>
         </div>
+        {phase === "running" && <Progress/>}
         {phase === "running" && (
           <button
             type="button"

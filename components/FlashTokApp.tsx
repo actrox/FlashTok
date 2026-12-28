@@ -1,5 +1,6 @@
 "use client";
 
+import {bindKey,readBoundKey} from "@/lib/tokai/binding";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
@@ -121,7 +122,7 @@ export function FlashTokApp() {
     void (async () => {
       const loaded = await loadApiKeyForSession(settings.rememberKey);
       if (cancelled) return;
-      setApiKey(loaded);
+      setApiKey(readBoundKey(settings.baseUrl,loaded));
       setApiKeyReady(true);
     })();
     return () => {
@@ -136,13 +137,13 @@ export function FlashTokApp() {
     if (!apiKeyReady) return;
     const timer = window.setTimeout(() => {
       if (settings.rememberKey && apiKey) {
-        void storeApiKey(apiKey);
+        void storeApiKey(bindKey(settings.baseUrl,apiKey));
       } else {
         void removeStoredApiKey();
       }
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [apiKey, settings.rememberKey, apiKeyReady]);
+  }, [apiKey, settings.baseUrl, settings.rememberKey, apiKeyReady]);
 
   useEffect(() => {
     if (!settingsHydrated) return;

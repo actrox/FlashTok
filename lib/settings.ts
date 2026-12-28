@@ -1,3 +1,4 @@
+import {presets} from "./tokai/client";
 import type { AiConfig } from "./ai/client";
 import { localDayKey } from "./time";
 
@@ -33,29 +34,7 @@ export interface AiPreset {
   model: string;
 }
 
-export const AI_PRESETS: AiPreset[] = [
-  {
-    id: "openai",
-    label: "OpenAI",
-    provider: "OpenAI",
-    baseUrl: "https://api.openai.com/v1",
-    model: "gpt-4o-mini",
-  },
-  {
-    id: "deepseek",
-    label: "DeepSeek",
-    provider: "DeepSeek",
-    baseUrl: "https://api.deepseek.com/v1",
-    model: "deepseek-chat",
-  },
-  {
-    id: "ollama",
-    label: "Ollama 本地",
-    provider: "Ollama",
-    baseUrl: "http://localhost:11434/v1",
-    model: "llama3.1",
-  },
-];
+export const AI_PRESETS: AiPreset[] = presets;
 
 function clampDailyLimit(value: unknown): number {
   const number = Number(value);

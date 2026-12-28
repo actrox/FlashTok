@@ -46,14 +46,14 @@ export function chatCompletionsUrl(baseUrl: string): string {
   const base = trimBase(baseUrl);
   if (!base) throw new AiError("请先填写 AI Base URL", "config");
   if (/\/chat\/completions$/.test(base)) return base;
-  if (/\/v\d+(?:\.\d+)?$/.test(base)) return `${base}/chat/completions`;
+  if (base.endsWith("/openai") || /\/v\d+(?:\.\d+)?$/.test(base)) return `${base}/chat/completions`;
   return `${base}/v1/chat/completions`;
 }
 
 export function modelsUrl(baseUrl: string): string {
   const base = trimBase(baseUrl).replace(/\/chat\/completions$/, "");
   if (!base) throw new AiError("请先填写 AI Base URL", "config");
-  if (/\/v\d+(?:\.\d+)?$/.test(base)) return `${base}/models`;
+  if (base.endsWith("/openai") || /\/v\d+(?:\.\d+)?$/.test(base)) return `${base}/models`;
   return `${base}/v1/models`;
 }
 
@@ -98,7 +98,7 @@ async function fetchWithTimeout(
     signal.addEventListener("abort", forwardAbort, { once: true });
   }
   try {
-    return await fetchImpl(url, { ...init, signal: controller.signal });
+    return await requestAI(fetchImpl,url, { ...init, signal: controller.signal });
   } catch (error) {
     if (isAbortError(error)) {
       if (signal?.aborted) throw abortError();
@@ -266,4 +266,5 @@ export async function testAiConnection(
     .filter(Boolean);
   const modelFound = config.model.trim() ? models.includes(config.model.trim()) : false;
   return { ok: true, models, modelFound };
-}
+}import { requestAI } from "@/lib/tokai/client";
+
